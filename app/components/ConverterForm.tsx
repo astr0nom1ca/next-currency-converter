@@ -4,6 +4,23 @@ import { useState, ChangeEvent, FormEvent, useEffect } from 'react';
 import { CURRENCY_OPTIONS } from '../constants/currencies';
 import { getConversionResult } from '../services/api';
 
+const formatNumberWithCommas = (rawInput: string): string => {
+  if (!rawInput) return '';
+
+  const [integerPart, decimalPart] = rawInput.split('.');
+  
+  // Guard against empty integer part (e.g. if someone types ".5")
+  const formattedInteger = integerPart 
+    ? Number(integerPart).toLocaleString('en-US') 
+    : '0';
+
+  if (decimalPart !== undefined) {
+    return `${formattedInteger}.${decimalPart}`;
+  }
+
+  return formattedInteger;
+};
+
 export default function CurrencyConverterForm() {
   const [amount, setAmount] = useState<string>('');
   const [base, setBase] = useState<string>('USD');
@@ -17,6 +34,7 @@ export default function CurrencyConverterForm() {
     if (savedBase) setBase(savedBase);
     if (savedTarget) setTarget(savedTarget);
   }, []);
+  
 
   // 2. Save currencies whenever they change
   useEffect(() => {
@@ -28,11 +46,16 @@ export default function CurrencyConverterForm() {
 
   const handleAmountChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value;
-    if (value === '' || FLOAT_REGEX.test(value)) {
-      setAmount(value);
+
+    // 1. Strip commas so regex tests raw numbers
+    const rawValue = value.replace(/,/g, '');
+
+    if (rawValue === '' || FLOAT_REGEX.test(rawValue)) {
+      // 2. Format with commas for display in the input box
+      const formatted = formatNumberWithCommas(rawValue);
+      setAmount(formatted);
     }
   };
-
   const handleSwap = () => {
     const temp = base;
     setBase(target);
@@ -41,18 +64,31 @@ export default function CurrencyConverterForm() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    
-    if (!amount || parseFloat(amount) === 0) {
+
+    // 1. Clean commas out of input for validation & API call
+    const rawAmount = amount.replace(/,/g, '');
+    const numericAmount = parseFloat(rawAmount);
+
+    if (!rawAmount || isNaN(numericAmount) || numericAmount === 0) {
       setDisplayMsg('Please enter a valid amount.');
       return;
     }
 
     setDisplayMsg('Converting...');
 
-    const data = await getConversionResult(amount, base, target);
+    // 2. Pass clean string to API
+    const data = await getConversionResult(rawAmount, base, target);
 
     if (data.success) {
-      setDisplayMsg(`${amount} ${base} is equal to ${data.result} ${target}`);
+      // 3. Safely cast to Number first to fix the red squiggle
+      const numericResult = Number(data.result);
+      
+      // 4. Format output with commas (up to 4 decimal places)
+      const formattedResult = !isNaN(numericResult)
+        ? numericResult.toLocaleString('en-US', { maximumFractionDigits: 4 })
+        : data.result;
+
+      setDisplayMsg(`${amount} ${base} is equal to ${formattedResult} ${target}`);
     } else {
       setDisplayMsg(data.error || 'Something went wrong');
     }
