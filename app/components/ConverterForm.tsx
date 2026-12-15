@@ -150,7 +150,7 @@ export default function CurrencyConverterForm() {
         return <option key={`divider-${index}`} disabled>──────────</option>;
       }
       return (
-        // @ts-expect-error divider option shape varies from currency item shape
+    
         <option key={currency.value} value={currency.value}>
           {currency.value} - {currency.label}
         </option>
