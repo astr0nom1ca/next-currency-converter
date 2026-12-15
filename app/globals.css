@@ -5,6 +5,10 @@
   --foreground: #171717;
 }
 
+html {
+  background-color: #e2e8f0; /*light mode fall back */
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -19,15 +23,23 @@
   }
 }
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-  min-height: 100dvh;
-  background: transparent;
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
-}
+  html {
+      background-color: #090d16; /* deep dark fallback matching dark gradients */
+    }
+
+  :is(.dark, .dark *) {
+    background-color: #090d16;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+    overscroll-behavior-y: none;
+  }
 
 @keyframes pastelDrift {
   0% {
@@ -42,14 +54,15 @@ body {
 }
 
 @layer components {
-  .time-backdrop {
-    width: 100%;
-    min-height: 100dvh;
-    background-size: 300% 300%;
-    animation: pastelDrift 18s ease infinite;
-    transition: background-image 1.2s ease, color 0.3s ease;
-  }
-
+.time-backdrop {
+  width: 100%;
+  min-height: 100dvh;
+  padding-top: max(1rem, env(safe-area-inset-top));
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  background-size: 300% 300%;
+  animation: pastelDrift 18s ease infinite;
+  transition: background-image 1.2s ease, color 0.3s ease;
+}
   /* =========================================================
      LIGHT MODE: Pastel Gradients by Time of Day
      ========================================================= */
