@@ -19,8 +19,195 @@
   }
 }
 
+html,
 body {
-  background: var(--background);
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background: transparent;
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}
+
+@keyframes pastelDrift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@layer components {
+  .time-backdrop {
+    width: 100%;
+    min-height: 100dvh;
+    background-size: 300% 300%;
+    animation: pastelDrift 18s ease infinite;
+    transition: background-image 1.2s ease, color 0.3s ease;
+  }
+
+  /* =========================================================
+     LIGHT MODE: Pastel Gradients by Time of Day
+     ========================================================= */
+
+  /* 5 AM – 11:59 AM */
+  .time-backdrop[data-period="morning"] {
+    background-image: linear-gradient(
+      -45deg,
+      #ffecd2,
+      #fcb69f,
+      #d4fc79,
+      #a1c4fd
+    );
+  }
+
+  /* 12 PM – 4:59 PM */
+  .time-backdrop[data-period="afternoon"] {
+    background-image: linear-gradient(
+      -45deg,
+      #a8edea,
+      #fed6e3,
+      #c2e9fb,
+      #e0c3fc
+    );
+  }
+
+  /* 5 PM – 8:59 PM */
+  .time-backdrop[data-period="evening"] {
+    background-image: linear-gradient(
+      -45deg,
+      #f6d365,
+      #fda085,
+      #fbc2eb,
+      #a6c1ee
+    );
+  }
+
+  /* 9 PM – 4:59 AM */
+  .time-backdrop[data-period="night"] {
+    background-image: linear-gradient(
+      -45deg,
+      #c3cfe2,
+      #d9a7c7,
+      #a18cd1,
+      #fbc2eb
+    );
+  }
+
+  /* =========================================================
+     DARK MODE: Deep Gradients by Time of Day (OS + .dark class)
+     ========================================================= */
+
+  @media (prefers-color-scheme: dark) {
+    .time-backdrop[data-period="morning"] {
+      background-image: linear-gradient(
+        -45deg,
+        #1e1b4b,
+        #312e81,
+        #134e4a,
+        #1e293b
+      );
+    }
+
+    .time-backdrop[data-period="afternoon"] {
+      background-image: linear-gradient(
+        -45deg,
+        #0f172a,
+        #164e63,
+        #1e3a8a,
+        #1e1b4b
+      );
+    }
+
+    .time-backdrop[data-period="evening"] {
+      background-image: linear-gradient(
+        -45deg,
+        #27112b,
+        #581c87,
+        #7c2d12,
+        #1e1b4b
+      );
+    }
+
+    .time-backdrop[data-period="night"] {
+      background-image: linear-gradient(
+        -45deg,
+        #090d16,
+        #171938,
+        #2e1065,
+        #0f172a
+      );
+    }
+  }
+
+  /* Also support manual .dark class on <html> or an ancestor */
+  :is(.dark, .dark *) .time-backdrop[data-period="morning"] {
+    background-image: linear-gradient(
+      -45deg,
+      #1e1b4b,
+      #312e81,
+      #134e4a,
+      #1e293b
+    );
+  }
+
+  :is(.dark, .dark *) .time-backdrop[data-period="afternoon"] {
+    background-image: linear-gradient(
+      -45deg,
+      #0f172a,
+      #164e63,
+      #1e3a8a,
+      #1e1b4b
+    );
+  }
+
+  :is(.dark, .dark *) .time-backdrop[data-period="evening"] {
+    background-image: linear-gradient(
+      -45deg,
+      #27112b,
+      #581c87,
+      #7c2d12,
+      #1e1b4b
+    );
+  }
+
+  :is(.dark, .dark *) .time-backdrop[data-period="night"] {
+    background-image: linear-gradient(
+      -45deg,
+      #090d16,
+      #171938,
+      #2e1065,
+      #0f172a
+    );
+  }
+
+  /* Glass card: bright frosted glass in light mode */
+  #converter-form {
+    background: rgba(255, 255, 255, 0.32);
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(31, 38, 135, 0.14);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.55);
+    
+  }
+
+  /* Glass card: smoked glass in dark mode */
+  @media (prefers-color-scheme: dark) {
+    #converter-form {
+      background: rgba(15, 23, 42, 0.48);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+  }
+
+  :is(.dark, .dark *) #converter-form {
+    background: rgba(15, 23, 42, 0.48);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
 }
