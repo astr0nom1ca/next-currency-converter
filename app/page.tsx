@@ -6,7 +6,7 @@ import CurrencyConverterForm from './components/ConverterForm';
 export default function HomePage() {
   return (
     // Standard wrapper for centering the form
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div>
       {/* The float-input form component */}
       <CurrencyConverterForm />
     </div>
